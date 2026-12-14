@@ -1,5 +1,6 @@
 id: F04
 title: Some orders fail with 500 after a pricing deploy
+symptom: "Some orders are failing with 500 errors"
 service: order-service
 fault: promo-npe
 category: code-regression

@@ -1,5 +1,6 @@
 id: F03
 title: Order confirmations delayed by many minutes
+symptom: "Customers report order confirmation emails arriving many minutes late"
 service: notification-service
 fault: slow-email-provider
 category: messaging

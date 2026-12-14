@@ -1,5 +1,6 @@
 id: F01
 title: Slow reservations after index removed by a migration
+symptom: "Placing an order has become very slow for customers"
 service: inventory-service
 fault: missing-index
 category: database

@@ -1,5 +1,6 @@
 id: F05
 title: Orders failing with 503 due to downstream timeouts
+symptom: "Orders are failing with 503 errors"
 service: inventory-service
 fault: inventory-latency
 category: downstream-latency

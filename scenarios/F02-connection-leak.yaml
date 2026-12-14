@@ -1,5 +1,6 @@
 id: F02
 title: Order API fails with connection pool exhaustion
+symptom: "Almost every order is failing with a 500 error"
 service: order-service
 fault: connection-leak
 category: resource-leak
