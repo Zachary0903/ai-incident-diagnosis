@@ -13,9 +13,13 @@ import com.incidentlab.agent.observability.TempoClient.Span;
 import com.incidentlab.agent.observability.TempoClient.TraceSummary;
 import com.incidentlab.agent.observability.TimeWindow;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 class TraceToolsTest {
@@ -45,6 +49,51 @@ class TraceToolsTest {
 
         assertThat(out).contains("2 traces matched").doesNotContain("admin").doesNotContain("bbb2");
         assertThat(out.indexOf("ccc3")).isLessThan(out.indexOf("aaa1"));
+    }
+
+    /** Like Tempo: applies the trace-duration filter, then returns the first {@code limit} matches, unsorted. */
+    private void tempoHolds(List<TraceSummary> traces) {
+        Pattern floor = Pattern.compile("traceDuration >= (\\d+)ms");
+        when(tempo.search(any(), eq(WINDOW), anyInt())).thenAnswer(call -> {
+            String traceql = call.getArgument(0);
+            int limit = call.getArgument(2);
+            Matcher m = floor.matcher(traceql);
+            long min = m.find() ? Long.parseLong(m.group(1)) : 0;
+            return traces.stream().filter(t -> t.durationMs() >= min).limit(limit).toList();
+        });
+    }
+
+    private static TraceSummary order(int i, long durationMs) {
+        return new TraceSummary("id" + i, "order-service", "POST /orders", WINDOW.start().plusMillis(i * 200L), durationMs);
+    }
+
+    private static List<String> traceIds(String out) {
+        return out.lines().filter(l -> l.startsWith("- ")).map(l -> l.split(" ")[1]).toList();
+    }
+
+    @Test
+    void searchFindsSlowestTracesBeyondTheFirstBatch() throws Exception {
+        // 2,000 ordinary requests of 30-59 ms, then three slow ones that a single limited query never reaches
+        List<TraceSummary> traces = new ArrayList<>(IntStream.range(0, 2000).mapToObj(i -> order(i, 30 + i % 30)).toList());
+        traces.add(order(2000, 3500));
+        traces.add(order(2001, 3700));
+        traces.add(order(2002, 3600));
+        tempoHolds(traces);
+
+        String out = new SearchTracesTool(tempo).execute(input("{\"limit\":3}"));
+
+        assertThat(out).startsWith("At least ").contains("traces matched { } between").contains("; slowest 3:");
+        assertThat(traceIds(out)).containsExactly("id2001", "id2002", "id2000");
+    }
+
+    @Test
+    void searchSaysWhenResultsAreOnlyASample() throws Exception {
+        tempoHolds(IntStream.range(0, 500).mapToObj(i -> order(i, 40)).toList());   // duration cannot separate them
+
+        String out = new SearchTracesTool(tempo).execute(input("{\"limit\":5}"));
+
+        assertThat(out).startsWith("At least 100 traces matched").contains("5 of them (a sample").doesNotContain("slowest");
+        assertThat(traceIds(out)).hasSize(5);
     }
 
     @Test
