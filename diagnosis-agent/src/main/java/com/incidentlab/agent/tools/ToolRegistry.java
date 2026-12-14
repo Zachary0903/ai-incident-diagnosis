@@ -19,8 +19,9 @@ import tools.jackson.databind.json.JsonMapper;
  * dispatch and validation of tool calls.
  *
  * <p>{@value #SUBMIT} is the terminal tool: the agent loop ends when the model calls it with
- * valid input. Spring AI does not send JSON-schema "strict" mode, so {@link #validateDiagnosis}
- * checks that input in code and the model gets a precise error to correct.
+ * valid input. With Claude its schema is enforced by the API (see {@code StrictSubmitTool}). Other
+ * providers don't enforce it, and a schema can't express every rule, so {@link #validateDiagnosis}
+ * still checks the input in code and the model gets a precise error to correct.
  */
 @Component
 public class ToolRegistry {
