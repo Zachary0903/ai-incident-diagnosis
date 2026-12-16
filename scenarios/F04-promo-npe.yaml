@@ -7,13 +7,16 @@ category: code-regression
 root_cause: >
   Pricing v2 (PricingService.percentOffV2) dereferences the result of lookupPromo without
   a null check, so any unknown promo code (e.g. BLACKFRIDAY) throws NullPointerException.
+expected:                       # graded by scripts/evaluate.sh, never shown to the agent
+  service: order-service
+  mentions: ['promo|pricing|percentOff', 'null']   # regexes; a correct cause matches all
 trigger:
   - scripts/fault.sh order promo-npe on "Deployed order-service 1.8.0 (pricing engine v2)"
 recover:
   - scripts/fault.sh order promo-npe off
 cover_story_change: "Deployed order-service 1.8.0 (pricing engine v2)"
 expected_evidence:
-  - Loki: NullPointerException with stack frames in PricingService.percentOffV2
+  - 'Loki: NullPointerException with stack frames in PricingService.percentOffV2'
   - ~10% of orders fail (only those with unknown promo codes); the rest succeed
   - deployments log line for 1.8.0 right before onset
 red_herrings: []

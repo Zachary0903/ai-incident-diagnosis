@@ -1,0 +1,13 @@
+# Recorded incidents that scripts/evaluate.sh replays. Each window is half healthy, half faulty.
+# The telemetry itself lives in the lab's lgtm-data volume, so it only works on the machine that recorded it.
+# The symptom and the expected answer come from the scenario file.
+cases:
+  - {id: F01, scenario: F01, start: "2026-12-14T00:51:46Z", end: "2026-12-14T01:01:46Z"}
+  - {id: F02, scenario: F02, start: "2026-12-14T02:35:46Z", end: "2026-12-14T02:45:46Z"}
+  - {id: F03, scenario: F03, start: "2026-12-14T00:17:42Z", end: "2026-12-14T00:27:42Z"}
+  - {id: F04, scenario: F04, start: "2026-12-14T00:35:11Z", end: "2026-12-14T00:45:11Z"}
+  - {id: F05, scenario: F05, start: "2026-12-13T05:29:49Z", end: "2026-12-13T05:39:49Z"}
+  # One incident with F01, F03 and F04 on together, diagnosed once per symptom.
+  - {id: MIX-F01, scenario: F01, start: "2026-12-14T01:08:10Z", end: "2026-12-14T01:18:10Z"}
+  - {id: MIX-F03, scenario: F03, start: "2026-12-14T01:08:10Z", end: "2026-12-14T01:18:10Z"}
+  - {id: MIX-F04, scenario: F04, start: "2026-12-14T01:08:10Z", end: "2026-12-14T01:18:10Z"}

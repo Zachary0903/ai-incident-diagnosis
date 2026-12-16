@@ -3,6 +3,7 @@ package com.incidentlab.agent.cli;
 import com.incidentlab.agent.agent.DiagnosisAgent;
 import com.incidentlab.agent.agent.RunLog;
 import com.incidentlab.agent.config.AgentProperties;
+import com.incidentlab.agent.eval.Evaluator;
 import com.incidentlab.agent.observability.TimeWindow;
 import com.incidentlab.agent.tools.ToolRegistry;
 import com.incidentlab.agent.tools.ToolRegistry.ToolOutcome;
@@ -33,6 +34,7 @@ import tools.jackson.databind.node.ObjectNode;
  *   diagnose --provider ollama --agent.model=&lt;pulled model&gt; --symptom "..."   # local model
  *   diagnose --tools-only [--since 15m | --start ISO --end ISO]        # run every tool, no model needed
  *   diagnose --tool search_logs --input '{"min_level":"error"}' [--start ISO --end ISO]
+ *   diagnose --evaluate rules|agent|report                             # see eval.Evaluator
  * </pre>
  * Spring properties can be overridden too, e.g. {@code --agent.model=claude-opus-5-5 --agent.effort=high}.
  */
@@ -45,14 +47,16 @@ public class DiagnoseCommand implements ApplicationRunner, ExitCodeGenerator {
     private final DiagnosisAgent agent;
     private final ToolRegistry registry;
     private final AgentProperties props;
+    private final Evaluator evaluator;
     private final ObjectMapper mapper;
     private final PrintStream out = System.out;
     private int exitCode;
 
-    public DiagnoseCommand(DiagnosisAgent agent, ToolRegistry registry, AgentProperties props) {
+    public DiagnoseCommand(DiagnosisAgent agent, ToolRegistry registry, AgentProperties props, Evaluator evaluator) {
         this.agent = agent;
         this.registry = registry;
         this.props = props;
+        this.evaluator = evaluator;
         this.mapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
     }
 
@@ -60,6 +64,10 @@ public class DiagnoseCommand implements ApplicationRunner, ExitCodeGenerator {
     public void run(ApplicationArguments arguments) throws Exception {
         Map<String, String> args = parse(arguments.getSourceArgs());
         try {
+            if (args.containsKey("evaluate")) {
+                exitCode = evaluator.run(args);
+                return;
+            }
             TimeWindow window = window(args);
             if (args.containsKey("tool")) {
                 exitCode = runOneTool(args.get("tool"), args.getOrDefault("input", "{}"), window);

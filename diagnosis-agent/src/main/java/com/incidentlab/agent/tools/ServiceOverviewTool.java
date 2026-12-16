@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 public class ServiceOverviewTool implements AgentTool {
 
     /** Lab plumbing (fault toggles, health checks, API docs) is not part of the system under test. */
-    static final String ROUTE_FILTER = "http_route!~\"/admin.*|/actuator.*|/v3/api-docs.*|/swagger-ui.*\"";
+    public static final String ROUTE_FILTER = "http_route!~\"/admin.*|/actuator.*|/v3/api-docs.*|/swagger-ui.*\"";
     static final int POINTS = 8;
 
     private final PrometheusClient prometheus;
